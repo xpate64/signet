@@ -39,7 +39,7 @@
 //  - Firmware-Update: Die Firmware ist fest eingebaut (firmware/signet.bin). "fw_version" liefert
 //    ihre Version, "fw_update" überträgt sie in den unbenutzten Programmbereich des Pads und meldet dabei
 //    den Fortschritt in Prozent als Ereignis "fw-progress".
-// Protokoll: Kurzfassung im README.md, Einzelheiten in firmware/signet/signet.ino.
+// Protokoll: Kurzfassung in docs/entwicklung.md, Einzelheiten in firmware/signet/signet.ino.
 
 use serde::Serialize;
 use serde_json::{json, Value};

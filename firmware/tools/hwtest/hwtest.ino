@@ -13,7 +13,7 @@
 
 #include <Adafruit_NeoPixel.h>  // Ansteuerung von WS2812B-LEDs
 
-// ---------- Pinbelegung (Verdrahtung des ersten Pads, siehe README.md) ----------
+// ---------- Pinbelegung (Verdrahtung des ersten Pads, siehe docs/nachbau.md) ----------
 // Index 0 = T1 … Index 10 = T11
 const uint8_t KEY_PINS[] = {10, 3, 4, 9, 13, 2, 8, 12, 1, 44, 11};
 const uint8_t KEY_COUNT  = sizeof(KEY_PINS) / sizeof(KEY_PINS[0]);

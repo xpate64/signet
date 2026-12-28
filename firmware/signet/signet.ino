@@ -37,14 +37,14 @@
  *  Fehler n           die ersten n LEDs blinken 3× rot (1 = Studio läuft nicht, 2 = PC-Aktion fehlgeschlagen)
  *
  * Benötigt die Libraries "Adafruit NeoPixel", "ESP32Encoder" und "ArduinoJson" (Version 7).
- * Board-Einstellungen siehe README.md.
+ * Board-Einstellungen siehe docs/entwicklung.md.
  *
  * build_opt.h (im selben Ordner) enthält Optionen für den Compiler, auch für den ESP32-Core; Kommentare sind dort
  * nicht erlaubt:
  *  - USB_MANUFACTURER, USB_PRODUCT: Namen, mit denen sich das Pad per USB meldet
  *  - __FILE__=__FILE_NAME__: in Fehlermeldungen des Cores steht nur der Dateiname, sonst landet der Pfad auf dem
  *    PC samt Benutzername in der .bin-Datei (-Wno-… schaltet nur die Warnung dazu ab)
- * Nach einer Änderung daran den Zwischenspeicher der Arduino IDE löschen, siehe README.md.
+ * Nach einer Änderung daran den Zwischenspeicher der Arduino IDE löschen, siehe docs/entwicklung.md.
  */
 
 #include "USB.h"                    // USB-Stack (TinyUSB) des ESP32-Cores
