@@ -2,6 +2,11 @@
 
 Selbstgebautes Macropad mit 11 Tasten, Drehregler und LED-Statusleiste, angeschlossen per USB-C. Dazu gehört **Signet Studio**, die Windows-App zum Einrichten.
 
+<p align="center">
+  <img src="docs/bilder/pad.jpg" alt="Macropad Signet mit leuchtender Statusleiste, noch ohne Keycaps" height="300">
+  <img src="docs/bilder/studio.png" alt="Signet Studio: links die Profile, in der Mitte das Pad, rechts die Belegung einer Taste" height="300">
+</p>
+
 > **English summary:** Signet is a DIY macro pad with 11 keys, a rotary encoder and an LED status bar, based on an ESP32-S3 and connected via USB-C. Signet Studio is the Windows app that configures it. Documentation and app are in German for now; more languages are planned.
 
 ## Funktionen
