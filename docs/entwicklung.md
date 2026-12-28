@@ -91,9 +91,10 @@ Es läuft immer nur ein Studio, ein installiertes also vorher beenden (Symbol im
    ```
    Auch hier darf nichts ausgegeben werden. Die `setup.exe` liegt danach in `src-tauri\target\release\bundle\nsis`.
 5. **Testen:** installieren und das Pad über Studio aktualisieren.
-6. **Veröffentlichen:** committen (auch `signet.bin` und `Cargo.lock`), Tag `v<Version>` setzen und auf GitHub ein Release mit zwei Dateien anlegen:
+6. **Veröffentlichen:** committen (auch `signet.bin` und `Cargo.lock`), Tag `v<Version>` setzen und auf GitHub ein Release mit drei Dateien anlegen:
    - die `setup.exe`
    - `signet.ino.merged.bin` aus dem Export-Ordner, umbenannt in `signet-<Version>-erstinstallation.bin` (für neue Pads)
+   - `studio\src-tauri\THIRD_PARTY_LICENSES.html`, die Lizenzhinweise müssen auch der einzelnen Firmware-Datei beiliegen
 
 ## Protokoll
 
