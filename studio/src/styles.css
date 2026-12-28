@@ -21,12 +21,17 @@
   --switch-off: #C9CACF;  /* Schalter aus (an: Akzentfarbe) */
 
   /* Pad: bleibt in beiden Designs dunkel, weil es das echte, schwarze Gerät zeigt */
-  --pad-case: #0d0d0f;    /* Gehäuse */
-  --pad-plate: #131315;   /* Platte innerhalb des Rands */
+  --pad-case: #1e1e20;    /* Gehäuse */
+  --pad-case-light: #2b2b2e; /* Fase, Seite zum Licht (hinten, links) */
+  --pad-case-dark: #08080a;  /* Fase, Schattenseite (vorne, rechts) */
+  --pad-plate: #131315;   /* Platte in der Vertiefung */
+  --pad-wall-dark: #050506;  /* Schräge zur Platte, Schattenseite (hinten, links) */
+  --pad-wall-light: #101012; /* Schräge zur Platte, Seite zum Licht (vorne, rechts) */
   --pad-key: #232428;     /* Tasten, Drehknopf */
   --pad-key-line: #3a3b40;
   --pad-key-live: #45464e; /* Taste/Drehknopf leuchtet auf (Live-Anzeige) */
-  --pad-line: #34353a;    /* Kante Gehäuse, Statusleiste */
+  --pad-line: #34353a;    /* Kante der Statusleiste */
+  --pad-led-bg: #0d0d0f;  /* Fläche der Statusleiste */
   --pad-text: #e8e8ea;
   --pad-muted: #9a9ba1;
   --pad-led-off: #1c1d20; /* LED aus */
@@ -296,14 +301,19 @@ button:active {
   position: absolute;
   box-sizing: border-box;
 }
+/* Licht von hinten links: Die Fase ist dort hell, die Schräge in die Vertiefung dunkel.
+   border-color: Reihenfolge oben, rechts, unten, links */
 .pad-case {
   border-radius: 12px; /* Ecken 3 mm */
   background: var(--pad-case);
-  border: 1px solid var(--pad-line);
+  border: 4px solid;   /* Fase 1 mm */
+  border-color: var(--pad-case-light) var(--pad-case-dark) var(--pad-case-dark) var(--pad-case-light);
 }
 .pad-plate {
-  border-radius: 3px;
+  border-radius: 4px;  /* Ecken 1 mm */
   background: var(--pad-plate);
+  border: 5px solid;   /* Schräge zur Platte 1,2 mm */
+  border-color: var(--pad-wall-dark) var(--pad-wall-light) var(--pad-wall-light) var(--pad-wall-dark);
 }
 /* Tasten und Drehknopf: eigene Werte statt der allgemeinen Knopf-Regel */
 .pad-key,
@@ -361,7 +371,7 @@ button:active {
   padding: 0 8px;
   border-radius: 9px;
   border: 1px solid var(--pad-line);
-  background: var(--pad-case);
+  background: var(--pad-led-bg);
   display: flex;
   align-items: center;
   justify-content: center;

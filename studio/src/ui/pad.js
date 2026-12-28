@@ -1,6 +1,6 @@
 // Signet Studio – Pad-Ansicht (mittlere Spalte)
-// Maßstäbliche Draufsicht nach hardware/macropad.scad, 4 px pro mm.
-// Vorerst gezeichnete Flächen; das Render-Bild (PNG) kommt später an die Stelle von Gehäuse und Platte.
+// Maßstäbliche Draufsicht nach hardware/macropad.scad, 4 px pro mm. Genau von oben ist das Gehäuse nur ein
+// Rahmen mit Fase und einer Vertiefung, deshalb gezeichnete Flächen statt eines Bilds.
 // Die Elemente werden einmal beim Start gebaut (initPad), danach nur aktualisiert (renderPad).
 import { actionLabel } from "../keymap.js";
 import { editedProfile, encAction, ENC_PARTS, encPending, keyAction, keyDisplayName, pendingKeys } from "../state.js";
@@ -14,7 +14,6 @@ const PX = 4;                 // px pro mm
 const BREITE = 72;            // Außenmaß Gehäuse
 const TIEFE = 88;
 const WAND = 5;               // Wandstärke Rahmen
-const RAND = WAND + 1.2;      // sichtbarer Rand bis zur Platte: Wand + Lippe
 const RASTER = 19.05;         // Tastenabstand (MX)
 const NEIGUNG = (33.2 - 24.85) / 121.6;          // Steigung der Oberseite (~3,9°)
 const COS_W = 1 / Math.sqrt(1 + NEIGUNG ** 2);   // cos(atan(NEIGUNG)): Raster in Y wirkt von oben kürzer
@@ -50,7 +49,7 @@ function make(tag, className) {
   return el;
 }
 
-// Gehäuse und Platte (sichtbare Fläche innerhalb des Rands) in ein Element mit Klasse "pad" zeichnen.
+// Gehäuse und Platte (Öffnung innerhalb der Wand, ihr Rand ist die Schräge über der Platte) in ein Element mit Klasse "pad" zeichnen.
 // extra: zusätzlicher Platz vor dem Gehäuse in mm. Nutzt auch der Einrichtungsassistent (ui/setup.js).
 export function drawCase(pad, extra = 0) {
   pad.style.width = `${BREITE * PX}px`;
@@ -58,7 +57,7 @@ export function drawCase(pad, extra = 0) {
   const box = make("div", "pad-case");
   place(box, 0, 0, BREITE, TIEFE);
   const plate = make("div", "pad-plate");
-  place(plate, RAND, RAND, BREITE - 2 * RAND, TIEFE - 2 * RAND);
+  place(plate, WAND, WAND, BREITE - 2 * WAND, TIEFE - 2 * WAND);
   pad.append(box, plate);
 }
 
