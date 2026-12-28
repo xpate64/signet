@@ -4,7 +4,7 @@ Selbstgebautes Macropad mit 11 Tasten, Drehregler und LED-Statusleiste, angeschl
 
 <p align="center">
   <img src="docs/bilder/pad.jpg" alt="Macropad Signet mit leuchtender Statusleiste, noch ohne Keycaps" height="300">
-  <img src="docs/bilder/studio.png" alt="Signet Studio: links die Profile, in der Mitte das Pad, rechts die Belegung einer Taste" height="300">
+  <img src="docs/bilder/studio.png" alt="Signet Studio: links die Profile, in der Mitte das Pad mit seiner Belegung, rechts der Bereich zum Bearbeiten" height="300">
 </p>
 
 > **English summary:** Signet is a DIY macro pad with 11 keys, a rotary encoder and an LED status bar, based on an ESP32-S3 and connected via USB-C. Signet Studio is the Windows app that configures it. Documentation and app are in German for now; more languages are planned.
@@ -27,7 +27,7 @@ Tastenkürzel, Text und Medientasten funktionieren auch ohne Studio. Programme, 
 2. Pad anstecken. Beim ersten Start führt ein Assistent durch die Einrichtung.
 3. Tasten belegen und mit **Übertragen** aufs Pad schicken.
 
-**Aktualisieren:** die neue `setup.exe` genauso installieren und auf Nachfrage *Nicht deinstallieren* wählen. Danach in Studio unter *Einstellungen › Updates* die Firmware des Pads aktualisieren. Profile und Einstellungen bleiben erhalten.
+**Aktualisieren:** Studio meldet neue Versionen von selbst. Dafür fragt es beim Start und einmal am Tag bei GitHub nach, abschalten lässt sich das unter *Einstellungen › Updates*. Die neue `setup.exe` genauso installieren und auf Nachfrage *Nicht deinstallieren* wählen. Danach unter *Einstellungen › Updates* die Firmware des Pads aktualisieren. Profile und Einstellungen bleiben erhalten.
 
 ## Status-LEDs
 

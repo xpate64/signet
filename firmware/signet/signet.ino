@@ -63,7 +63,7 @@
 // Die Firmware-Version steht nur hier, hinter der Kennung "SIGNET-FW:". Diese Zeichen landen unverändert in
 // der .bin-Datei; Studio liest daran die Version der eingebauten Firmware ab (lib.rs, FW_MARK).
 // Nur Ziffern und Punkte. FW_VERSION zeigt auf die Stelle hinter der Kennung, also auf die Version selbst.
-const char  FW_MARK[]     = "SIGNET-FW:0.4.1";
+const char  FW_MARK[]     = "SIGNET-FW:0.5.0";
 const char* FW_VERSION    = FW_MARK + 10;  // 10 = Länge von "SIGNET-FW:"
 const int   PROTO_VERSION = 4;             // Protokollversion, erhöhen bei geändertem Nachrichtenaufbau
 
