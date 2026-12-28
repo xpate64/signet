@@ -1,0 +1,10 @@
+# Windows-Systemdateien
+Thumbs.db
+desktop.ini
+
+# Ablage der Claude-Desktop-App (Vorschaubilder usw.), gehört nicht ins Repo
+Claude outputs/
+
+# Von der Arduino IDE exportierte Dateien (Sketch › Kompilierte Binärdatei exportieren).
+# Ins Repo gehört nur die Kopie studio/src-tauri/firmware/signet.bin
+firmware/**/build/

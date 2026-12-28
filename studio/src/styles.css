@@ -1,0 +1,1550 @@
+/* ---------- Farben ----------
+   Alle Farben nur über diese Variablen (var(--name)).
+   Hell ist der Standard; ist Windows auf dunkel gestellt, überschreibt
+   @media (prefers-color-scheme: dark) die Werte. */
+:root {
+  color-scheme: light dark; /* Auswahllisten, Häkchen und Bildlaufleisten folgen ebenfalls hell/dunkel */
+  --bg-window: #F3F3F5;   /* Fensterhintergrund */
+  --bg-column: #FAFAFB;   /* Spalten */
+  --bg-header: #FFFFFF;   /* Kopfleiste; vorerst auch Kacheln und Eingabefelder */
+  --line: #E3E4E8;        /* Linien und Rahmen */
+  --text: #1B1C1F;        /* Text */
+  --text-muted: #6A6B72;  /* gedämpfter Text */
+  --accent: #A08CFF;      /* Akzentfarbe Violett: Auswahl, aktive Elemente, Hauptknöpfe (darauf dunkle Schrift) */
+  --accent-text: #6A4FE0; /* dunklere Variante für Text in Akzentfarbe auf hellem Grund */
+  --led-blue: #1d6fd1;    /* Status wie LED-Leiste: Studio verbunden */
+  --led-orange: #b35c00;  /* Status wie LED-Leiste: nicht verbunden */
+  --danger: #c0392b;      /* Fehler */
+  --warn: #8a5a00;        /* Hinweis gelb: Zeichen, Fläche, Rahmen */
+  --warn-bg: #fff6dc;
+  --warn-line: #ead7a0;
+  --switch-off: #C9CACF;  /* Schalter aus (an: Akzentfarbe) */
+
+  /* Pad: bleibt in beiden Designs dunkel, weil es das echte, schwarze Gerät zeigt */
+  --pad-case: #0d0d0f;    /* Gehäuse */
+  --pad-plate: #131315;   /* Platte innerhalb des Rands */
+  --pad-key: #232428;     /* Tasten, Drehknopf */
+  --pad-key-line: #3a3b40;
+  --pad-key-live: #45464e; /* Taste/Drehknopf leuchtet auf (Live-Anzeige) */
+  --pad-line: #34353a;    /* Kante Gehäuse, Statusleiste */
+  --pad-text: #e8e8ea;
+  --pad-muted: #9a9ba1;
+  --pad-led-off: #1c1d20; /* LED aus */
+  --pad-led-blue: #5aa2f0; /* LED blau: Studio verbunden */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-window: #161618;
+    --bg-column: #1A1B1E;
+    --bg-header: #1C1D20;
+    --line: #2C2D31;
+    --text: #E8E8EA;
+    --text-muted: #9A9BA1;
+    --accent-text: #A08CFF; /* auf dunklem Grund reicht die normale Akzentfarbe */
+    --led-blue: #5aa2f0;  /* helleres Blau, auf dunklem Grund besser lesbar */
+    --danger: #ff7b6b;
+    --warn: #f0b44c;
+    --warn-bg: #2a2418;
+    --warn-line: #4a3d22;
+    --switch-off: #3A3B40;
+  }
+}
+
+:root {
+  /* Windows-Systemschrift, Grundgröße 12 px */
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+
+  color: var(--text);
+  background-color: var(--bg-window);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Grundgerüst: Kopfleiste und drei Spalten ---------- */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column; /* Kopfleiste oben, Spalten füllen den Rest */
+  position: relative;     /* Bezug für das Overlay */
+}
+
+/* Kopfleiste: drei Bereiche; links und rechts gleich breit, damit die Mitte mittig bleibt.
+   minmax(0, 1fr) erlaubt den Seiten zu schrumpfen (dann wird der Statustext gekürzt). */
+.topbar {
+  flex: none;
+  height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0; /* erlaubt das Kürzen des Übertragungsstands */
+}
+.topbar-left button {
+  flex: none;
+}
+/* Logo und Schriftzug */
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+/* logo.svg ist genau auf diese Größe gezeichnet; auch im Einrichtungsassistenten */
+.logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.topbar-right {
+  display: flex;
+  justify-content: flex-end; /* Inhalt rechtsbündig, Bereich nutzt die volle Spaltenbreite */
+  align-items: center;
+  gap: 4px;
+  min-width: 0; /* erlaubt das Kürzen des Statustexts */
+}
+.topbar-right button {
+  flex: none; /* Knöpfe nie stauchen, nur der Statustext wird gekürzt */
+}
+
+/* Knöpfe in der Kopfleiste: schlicht, ohne Rahmen */
+.topbar button {
+  border-color: transparent;
+  background: transparent;
+}
+.topbar button:hover:not(:disabled) {
+  background: var(--line);
+  border-color: transparent; /* kein Rahmen, auch nicht beim Überfahren */
+}
+.topbar button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+/* Hauptknopf (z. B. „Übertragen“): gefüllt in Akzentfarbe */
+.topbar button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+.topbar button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+.topbar button.primary:disabled {
+  opacity: 0.5; /* z. B. ohne Pad oder während des Übertragens */
+}
+/* Übertragungsstand: gedämpft, zu langer Text (Fehler) wird gekürzt */
+#sync-info {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+/* Speicherstand: gedämpft, bei Fehler in Fehlerfarbe */
+#save-info {
+  flex: none;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+#save-info.error {
+  color: var(--danger);
+}
+.topbar button.icon {
+  font-size: 16px;
+  padding: 0 6px;
+}
+/* Knopf des offenen Overlays */
+.topbar button[aria-pressed="true"] {
+  background: var(--line);
+  font-weight: 600;
+}
+/* Update verfügbar: kleiner Punkt in Akzentfarbe oben rechts am Knopf „Einstellungen“ */
+#settings-btn {
+  position: relative;
+}
+#settings-btn.has-update::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Statusleuchte: Punkt in LED-Farbe mit leichtem Leuchten, daneben der Text */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  min-width: 0;
+}
+.status #status {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* zu langer Text endet mit „…“ */
+  max-width: 240px;
+}
+.status-light {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.status.connected .status-light {
+  background: var(--status-color, var(--led-blue));           /* eingestellte Farbe */
+  box-shadow: 0 0 6px var(--status-color, var(--led-blue));   /* Leuchten wie eine LED */
+}
+.status.disconnected .status-light {
+  background: var(--led-orange);
+  box-shadow: 0 0 6px var(--led-orange);
+}
+
+/* Spalten: Profile 200 px | Pad (Rest) | Belegung 280 px */
+.columns {
+  flex: 1;
+  min-height: 0; /* sonst wächst die Spalte über das Fenster hinaus statt zu scrollen */
+  display: grid;
+  grid-template-columns: 200px 1fr 280px;
+}
+.col {
+  overflow: auto; /* jede Spalte scrollt für sich */
+  padding: 12px;
+}
+.col-profiles {
+  background: var(--bg-column);
+  border-right: 1px solid var(--line);
+}
+.col-pad {
+  display: flex;
+  flex-direction: column; /* Pad, darunter die Legende */
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.col-binding {
+  background: var(--bg-column);
+  border-left: 1px solid var(--line);
+}
+
+input,
+button,
+select {
+  /* kompakt und flach: ca. 26 px hoch, Ecken 4 px, keine Schatten */
+  box-sizing: border-box;
+  min-height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  padding: 2px 10px;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--text);
+  background-color: var(--bg-header);
+  transition: border-color 0.25s;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+button:active {
+  border-color: var(--accent);
+  background-color: var(--line);
+}
+
+/* Fokus per Tastatur sichtbar machen, in Akzentfarbe (statt des blauen Standardrahmens) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Pad (ui/pad.js) ----------
+   Lage und Größe setzt pad.js aus den Maßen von macropad.scad; hier nur das Aussehen. */
+.pad {
+  position: relative; /* alle Teile sind darin absolut platziert */
+  flex: none;
+}
+.pad > * {
+  position: absolute;
+  box-sizing: border-box;
+}
+.pad-case {
+  border-radius: 12px; /* Ecken 3 mm */
+  background: var(--pad-case);
+  border: 1px solid var(--pad-line);
+}
+.pad-plate {
+  border-radius: 3px;
+  background: var(--pad-plate);
+}
+/* Tasten und Drehknopf: eigene Werte statt der allgemeinen Knopf-Regel */
+.pad-key,
+.pad-enc {
+  min-height: 0;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--pad-key-line);
+  background: var(--pad-key);
+  color: var(--pad-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.pad-enc {
+  border-radius: 50%;
+}
+.pad-key .label,
+.pad-enc .label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  /* höchstens 3 Zeilen, Rest abgeschnitten */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Icon einer App über dem Namen; mit Icon ist nur Platz für 2 Zeilen */
+.pad-key .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.pad-key.has-icon .label {
+  -webkit-line-clamp: 2;
+}
+.pad-enc .label {
+  font-size: 10px;
+}
+.pad-key .id,
+.pad-enc .id {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--pad-muted);
+}
+/* Statusleiste: Streifen mit 8 LEDs */
+.pad-led {
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--pad-line);
+  background: var(--pad-case);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.pad-led .led {
+  width: 19px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pad-led-off);
+}
+.pad-led.connected .led {
+  background: var(--pad-led-on, var(--pad-led-blue));           /* eingestellte Farbe */
+  box-shadow: 0 0 5px var(--pad-led-on, var(--pad-led-blue));   /* Leuchten */
+}
+/* Punkt oben links: nicht übertragen */
+.pad-key .dot {
+  display: none;
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pad-key.pending .dot,
+.pad-enc.pending .dot {
+  display: block;
+}
+/* Beim runden Drehknopf oben mittig statt in der (leeren) Ecke */
+.pad-enc .dot {
+  display: none;
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* Legende unter dem Pad */
+.pad-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.pad-legend .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* Auswahl: Rahmen in Akzentfarbe */
+.pad .selected {
+  border: 2px solid var(--accent);
+}
+/* Ziel beim Ziehen einer Datei */
+.pad .pad-key.drop {
+  border: 2px dashed var(--accent);
+}
+.pad button:hover:not(.selected) {
+  border-color: var(--pad-muted);
+}
+/* ohne Belegung: Tasten und Knopf ausgegraut */
+.pad.offline .pad-key,
+.pad.offline .pad-enc {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Editor (S6) ---------- */
+[hidden] {
+  display: none !important; /* "hidden" soll immer ausblenden, auch wenn eine Regel display setzt */
+}
+/* ---------- Overlay (ui/overlay.js) ----------
+   Liegt unter der Kopfleiste über den drei Spalten. */
+.overlay {
+  position: absolute;
+  top: 45px; /* Kopfleiste 44 px + 1 px Linie */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  background: var(--bg-window);
+}
+.overlay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.overlay-head h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+#overlay-close {
+  border-color: transparent;
+  background: transparent;
+}
+#overlay-close:hover {
+  background: var(--line);
+}
+
+/* ---------- Belegung (ui/binding.js) ---------- */
+.col-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.binding-title {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.col-binding p {
+  margin: 0 0 8px;
+}
+/* Beschriftetes Feld: Text klein darüber, Feld volle Breite */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.field select {
+  font-size: 12px;
+  font-weight: 400;
+}
+.mods,
+/* „Aus Katalog“ und „Aktion testen“ nebeneinander, gleich breit */
+.tool-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 0.8em;
+}
+.tool-buttons button {
+  flex: 1;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+/* Aktions-Katalog: Liste scrollt für sich, damit Suchfeld und Knöpfe sichtbar bleiben */
+#catalog-search {
+  width: 100%;
+}
+.catalog-list {
+  height: calc(100vh - 210px);
+  margin: 8px 0;
+  overflow-y: auto;
+}
+.catalog-group {
+  margin: 8px 0 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.catalog-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 6px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+.catalog-list button:hover {
+  background: var(--line);
+}
+.catalog-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.catalog-list .keys {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Knopf „Aktion testen“: hervorgehoben mit Akzentrahmen und leicht getönter Fläche;
+   color-mix mischt die Akzentfarbe zu 20 % mit transparent */
+.test-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  font-weight: 600;
+}
+.test-btn:disabled,
+#catalog-apply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap; /* in der schmalen Spalte bei Bedarf umbrechen */
+  gap: 6px 12px;
+  margin-bottom: 0.8em;
+}
+.editor input[type="checkbox"],
+.editor input[type="radio"] {
+  min-height: 0;
+  padding: 0; /* Stil der Eingabefelder gilt nicht für Häkchen und Auswahlpunkte */
+}
+#key-capture,
+#text-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+#text-input {
+  color: var(--text);
+  background-color: var(--bg-header); /* Textfeld wie die übrigen Eingabefelder */
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0.4em 0;
+}
+.preview {
+  font-weight: 500;
+}
+.error {
+  color: var(--danger);
+}
+
+/* ---------- Abgleich Pad ↔ PC (ui/sync.js) ----------
+   Dialog über dem abgedunkelten Fenster. */
+.sync-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20; /* über Spalten und Overlays */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 70px 16px 16px;
+  box-sizing: border-box;
+  background: rgba(8, 8, 10, 0.6);
+  overflow: auto;
+}
+.sync-dialog {
+  width: 640px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-header);
+}
+.sync-head {
+  padding: 16px 18px 10px;
+}
+.sync-head h1 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Kopfzeile und Zeilen: links Profil, rechts 150 px für PC / Pad */
+.sync-colhead,
+.sync-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px;
+}
+.sync-colhead {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.sync-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sync-all button {
+  min-height: 0;
+  margin-left: auto; /* schiebt „alle PC“ nach rechts */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  color: var(--text);
+}
+.sync-all button + button {
+  margin-left: 0;
+}
+.sync-all button:hover {
+  text-decoration: underline;
+}
+/* Eine Zeile mit Vergleichsansicht darunter */
+.sync-item {
+  border-bottom: 1px solid var(--line);
+}
+/* Name und Kurzinfo: Knopf zum Aufklappen, ohne Rahmen */
+.sync-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.sync-label:hover .sync-name {
+  text-decoration: underline;
+}
+.sync-arrow {
+  flex: none;
+  width: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.sync-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sync-name {
+  font-weight: 600;
+}
+.sync-summary {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+/* Umschalter PC / Pad: zwei Knöpfe in einer Fläche, gewählter in Akzentfarbe */
+.sync-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.sync-choice button {
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.sync-choice button[aria-checked="true"] {
+  background: var(--accent);
+  color: #111;
+}
+/* Vergleichsansicht: Spalten „was“ | PC | Pad; die verworfene Seite abgedunkelt */
+.sync-diff {
+  margin: 0 18px 10px 36px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.sync-diff-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 10px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere; /* lange Texte (z. B. „Text: …“) umbrechen statt überlaufen */
+}
+.sync-diff-head {
+  border-top: 0;
+  background: var(--line);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.sync-what {
+  color: var(--text-muted);
+}
+.sync-diff .dim {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+.sync-note {
+  margin: 0;
+  padding: 8px 18px;
+}
+.sync-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+}
+.sync-foot .hint {
+  margin: 0 auto 0 0; /* Hinweis links, Knöpfe rechts */
+}
+/* Hauptknopf in Dialog und Assistent: gefüllt in Akzentfarbe (wie „Übertragen“) */
+.sync-foot button.primary,
+.setup-foot button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+.sync-foot button.primary:disabled,
+.setup-foot button.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Profilliste (ui/profiles.js) ---------- */
+.profile-list {
+  position: relative;            /* Bezug für die Linie beim Ziehen */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* Griff zum Verschieben */
+.profile-grip {
+  flex: none;
+  width: 14px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;            /* Ziehen nicht als Scrollen deuten */
+}
+.profile-row.dragging {
+  opacity: 0.5;                  /* gezogene Zeile bleibt halb durchsichtig an ihrem Platz */
+}
+.profile-row.dragging .profile-grip {
+  cursor: grabbing;
+}
+/* Linie in Akzentfarbe: hier landet das gezogene Profil */
+.profile-drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.profile-row {
+  position: relative;            /* Bezug für das Menü */
+  display: flex;
+  flex-wrap: wrap;               /* Fehlertext beim Umbenennen in eigener Zeile */
+  align-items: center;
+  border-radius: 4px;
+}
+.profile-row.editing {
+  background: var(--line);       /* bearbeitetes Profil hervorgehoben */
+}
+.profile-pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 2px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.profile-nr {
+  width: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.profile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-row.editing .profile-name {
+  font-weight: 600;
+}
+/* Am Pad aktiv: blauer Punkt wie die LED-Leiste */
+.profile-active {
+  flex: none;
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led-blue);
+}
+.profile-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 2px 0 2px 4px;
+}
+.profile-menu-btn {
+  flex: none;
+  width: 24px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+.profile-error {
+  flex: 1 0 100%;
+  margin: 0 6px 4px;
+  font-size: 11px;
+}
+.profile-error:empty {
+  display: none;
+}
+/* Menü ⋯: unter der Zeile, rechtsbündig */
+.profile-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-header);
+}
+.profile-menu button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.profile-menu button:hover:not(:disabled) {
+  background: var(--line);
+}
+.profile-menu button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.profile-menu .danger:not(:disabled) {
+  color: var(--danger);
+}
+.profile-add {
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+}
+.profile-add:hover:not(:disabled) {
+  background: var(--line);
+}
+.profile-add:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Name des bearbeiteten Profils über dem Pad */
+.pad-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pad-title #pad-profile {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pad-title .hint {
+  margin: 0;
+}
+
+/* Reiter im Editor (Taste: Kurz | Lang, Drehregler: 2 × 2), gewählter in Akzentfarbe */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.tabs button {
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+.tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+#media-code {
+  width: 100%;
+}
+
+/* „L“ oben rechts: lange Aktion belegt */
+.pad-key .long {
+  display: none;
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--pad-muted);
+}
+.pad-key.has-long .long {
+  display: block;
+}
+/* Einträge der Legende unter dem Pad */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-l {
+  font-weight: 700;
+}
+
+/* ---------- Einstellungen (ui/settings.js) ----------
+   Kästen in zwei Spalten, je Zeile links Text, rechts Wert */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.settings-box {
+  padding: 4px 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-column);
+}
+.settings-box .col-title {
+  margin: 10px 0 4px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+.settings-row + .settings-row {
+  border-top: 1px solid var(--line);
+}
+.settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-label .hint {
+  margin: 0;
+}
+.settings-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+#long-ms {
+  width: 72px;
+  text-align: right;
+}
+
+/* Auswahl des Tastaturlayouts (Einstellungen › Studio): lange Namen nicht über den Kasten hinaus */
+[data-setting="keyboard-layout"] {
+  max-width: 240px;
+}
+
+/* Kasten „Updates“: verfügbares Update in Akzentfarbe, Knopf mit Akzentrahmen */
+.settings-label .hint.available {
+  color: var(--accent-text);
+}
+.update-btn {
+  flex: none;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  font-weight: 600;
+}
+.update-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#fw-info.error {
+  color: var(--danger);
+}
+
+/* Kasten „Daten“: Knöpfe in einer Reihe, „Alles zurücksetzen“ rechts und rot */
+.data-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.data-buttons .danger {
+  margin-left: auto;
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+.data-buttons .danger:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+#data-info.error {
+  color: var(--danger);
+}
+
+/* Schalter (role="switch"): 34 × 18 px, Knopf links = aus, rechts = an.
+   Allgemeine Knopf-Stile (Mindesthöhe, Innenabstand, Rahmen) zurücknehmen. */
+.switch {
+  flex: none;
+  display: flex;
+  justify-content: flex-start;
+  width: 34px;
+  height: 18px;
+  min-height: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--switch-off);
+}
+.switch:active {
+  background: var(--switch-off);   /* sonst färbt button:active den Schalter beim Drücken grau */
+}
+.switch[aria-checked="true"],
+.switch[aria-checked="true"]:active {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.switch-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* ---------- Diagnose (ui/diag.js) ---------- */
+.mono {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+}
+.diag-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diag-live {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+/* Raster wie auf dem Pad: 3 Spalten, Drehregler rund */
+.diag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  gap: 5px;
+}
+.diag-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg-header);
+  color: var(--text-muted);
+  font-size: 10px;
+}
+.diag-cell.enc {
+  border-radius: 50%;
+}
+.diag-cell.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111;
+}
+.diag-values {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.diag-values button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.diag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+.diag-row .hint {
+  margin: 0;
+}
+.diag-led {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.diag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.diag-events {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 1em;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+}
+.diag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* Test und Konflikte: je Hinweis ein Kasten, neutral mit „i“ (Windows-Kürzel) oder gelb mit „!“ (doppelt belegt) */
+.diag-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diag-hints li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 8px 24px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.diag-hints li::before {
+  content: "i";
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.diag-hints li.warn {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+}
+.diag-hints li.warn::before {
+  content: "!";
+  color: var(--warn);
+}
+.diag-hints .hint {
+  margin: 0;
+}
+/* Fenster mit Debug-Zeilen: fester Bereich, Bildlauf, neueste unten */
+.diag-log {
+  height: 300px;
+  overflow: auto;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-window);
+  color: var(--text-muted);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Live-Anzeige: gedrückte Taste bzw. Drehknopf leuchtet kurz auf (hellere Fläche, Akzentrahmen).
+   Auch unter dem Mauszeiger (sonst gewinnt die Hover-Regel oben). */
+.pad button.live,
+.pad button.live:hover {
+  background: var(--pad-key-live);
+  border-color: var(--accent);
+}
+
+/* ---------- Editor Statusleiste (ui/leds.js) ---------- */
+.led-brightness {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+}
+.led-brightness input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--accent);   /* Regler in Akzentfarbe */
+  /* Allgemeine Feld-Stile (Innenabstand, Rahmen, Hintergrund) zurücknehmen: Mit Innenabstand
+     endet der Weg des Reglerknopfs 10 px vor dem Ende der Spur, 100 % sähe dann nicht voll aus */
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#led-brightness {
+  width: 56px;
+  text-align: right;
+}
+.led-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.led-color-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 64px;
+  align-items: center;
+  gap: 8px;
+}
+.led-color-row input[type="color"] {
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.led-hex {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+/* schlichter Textknopf */
+.link-btn {
+  min-height: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  text-align: left;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+/* Überschriften im Editor der Statusleiste: Abstand nur zur eigenen Zeile darunter */
+.led-label {
+  margin-bottom: 4px;
+}
+
+/* ---------- Einrichtungsassistent (ui/setup.js) ----------
+   Eigene Ansicht über dem ganzen Fenster: oben Logo, Schriftzug und „Später einrichten“, darunter die
+   Schrittanzeige, in der Mitte der Schritt, unten Zurück / Weiter */
+.setup {
+  position: absolute;
+  inset: 0;
+  z-index: 30; /* über Kopfleiste, Overlays und Abgleich-Dialog */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  overflow: auto;
+  background: var(--bg-window);
+}
+.setup-head,
+.setup-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.setup-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+.setup-sub {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+#setup-later {
+  border-color: transparent;
+  background: transparent;
+}
+#setup-later:hover {
+  background: var(--line);
+}
+/* Schrittanzeige: Kreis mit Nummer bzw. Häkchen und Name, dazwischen ein Strich */
+.setup-steps {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.setup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+.setup-steps li + li::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--line);
+}
+.setup-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+.setup-steps li.current {
+  color: var(--text);
+  font-weight: 600;
+}
+.setup-steps li.current .setup-mark {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.setup-steps li.done .setup-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111;
+}
+.setup-body {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  text-align: center;
+}
+.setup-body h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  outline: none; /* bekommt nur beim Schrittwechsel den Fokus (Screenreader), kein Bedienelement */
+}
+.setup-body .hint {
+  margin: 0;
+}
+.setup-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-column);
+}
+.setup-status .status {
+  margin-left: 0;
+}
+.setup-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.setup-foot button {
+  min-height: 28px;
+}
+#setup-back:disabled {
+  visibility: hidden; /* im ersten Schritt gibt es kein Zurück; „Weiter“ bleibt rechts */
+}
+.setup-next {
+  display: flex;
+  gap: 6px;
+}
+.setup-next button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Schritt „Tasten lernen“: Pad-Bild mit allen Stellen. Das Pad bleibt in beiden Designs dunkel. */
+#learn-again {
+  margin-top: 20px;
+}
+.learn-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+/* offen: noch nicht dran */
+.learn-spot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pad-key-line);
+  border-radius: 6px;
+  color: var(--pad-muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+.learn-spot.round {
+  border-radius: 50%;
+}
+/* gesuchte Stelle, gelernt, übersprungen */
+.learn-spot.target {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
+}
+.learn-spot.learned {
+  background: var(--pad-key);
+  color: var(--accent);
+}
+.learn-spot.skipped {
+  border-style: dashed;
+  background: var(--pad-key);
+}
+.learn-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+.learn-bar {
+  width: 160px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+#learn-bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+#learn-info {
+  min-height: 1.4em; /* Platz frei halten, damit beim Erscheinen nichts springt */
+  margin-top: 8px;
+}
+#learn-info.error {
+  color: var(--danger);
+}
+
+/* Schritte „Grundeinstellungen“ und „Fertig“: Kasten wie in den Einstellungen */
+.setup-box {
+  width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  text-align: left;
+}
+.setup-box > .hint {
+  margin-bottom: 8px;
+}

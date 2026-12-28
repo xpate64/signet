@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signet Studio</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Kopfleiste: links Rückgängig und Übertragen, Mitte Logo und Schriftzug,
+         rechts Diagnose, Einstellungen und Statusleuchte. Inhalt aktualisiert ui/header.js. -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <!-- Rückgängig / Wiederholen (Strg+Z / Strg+Y), gesperrt, solange es keinen Schritt gibt -->
+        <button id="undo-btn" class="icon" type="button" title="Rückgängig (Strg+Z)" aria-label="Rückgängig" disabled>↶</button>
+        <button id="redo-btn" class="icon" type="button" title="Wiederholen (Strg+Y)" aria-label="Wiederholen" disabled>↷</button>
+        <!-- Speicherstand auf dem PC: „✓ Gespeichert“ bzw. „Nicht gespeichert“ -->
+        <span id="save-info"></span>
+        <!-- Übertragungsstand: „x Profile nicht auf dem Pad“ bzw. „✓ Pad aktuell“, dazu „Übertragen“ -->
+        <span id="sync-info"></span>
+        <button id="transfer-btn" class="primary" type="button" hidden>Übertragen</button>
+        <!-- Abgleich offen („Später“ im Abgleich-Dialog): öffnet den Dialog wieder -->
+        <button id="sync-open-btn" type="button" hidden>Abgleich offen</button>
+      </div>
+      <div class="topbar-center"><img class="logo" src="logo.svg" alt="" draggable="false" />SIGNET STUDIO</div>
+      <div class="topbar-right">
+        <!-- Overlays: data-open nennt das Overlay, das der Knopf öffnet -->
+        <button id="diag-btn" type="button" data-open="diag">Diagnose</button>
+        <button id="settings-btn" type="button" data-open="settings">Einstellungen</button>
+        <!-- Statusleuchte mit Text, Farbe wie die LED-Leiste -->
+        <div id="status-box" class="status disconnected">
+          <span class="status-light"></span>
+          <span id="status">Suche Signet …</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Drei Spalten: Profile | Pad | Belegung -->
+    <main class="columns">
+      <!-- Links: Profile. Die Zeilen baut ui/profiles.js. -->
+      <aside class="col col-profiles">
+        <h2 class="col-title">PROFILE</h2>
+        <p id="profile-empty" class="hint">Noch keine Profile – bitte das Pad anschließen.</p>
+        <div id="profile-list" class="profile-list"></div>
+        <button id="profile-add" class="profile-add" type="button" hidden>+ Neues Profil</button>
+      </aside>
+
+      <!-- Mitte: Pad als maßstäbliche Draufsicht. Inhalt baut ui/pad.js.
+           Klick auf eine Taste öffnet rechts den Editor. -->
+      <section class="col col-pad">
+        <!-- Name des bearbeiteten Profils -->
+        <div id="pad-title" class="pad-title" hidden><span id="pad-profile"></span><span class="hint">· Element anklicken zum Bearbeiten</span></div>
+        <div id="pad" class="pad"></div>
+        <!-- Legende zu den Markierungen auf dem Pad -->
+        <div id="pad-legend" class="pad-legend" hidden>
+          <span id="legend-pending" class="legend-item"><span class="dot"></span>nicht übertragen</span>
+          <span id="legend-long" class="legend-item"><span class="legend-l">L</span>lange Aktion belegt</span>
+        </div>
+      </section>
+
+      <!-- Rechts: Belegung, Inhalt je nach Auswahl auf dem Pad (ui/binding.js) -->
+      <aside class="col col-binding">
+        <h2 class="col-title">BELEGUNG</h2>
+
+        <!-- Nichts gewählt -->
+        <p id="binding-hint" class="hint"></p>
+
+        <!-- Statusleiste: Helligkeit und Farben (ui/leds.js) -->
+        <section id="led-editor" class="editor" hidden>
+          <div class="binding-title">Statusleiste</div>
+          <label class="field led-label" for="led-brightness">Helligkeit</label>
+          <div class="led-brightness">
+            <input id="led-brightness-range" type="range" min="5" max="100" step="1" aria-label="Helligkeit (Regler)" />
+            <input id="led-brightness" type="number" min="5" max="100" step="1" /> %
+          </div>
+          <div class="field led-label">Farben</div>
+          <!-- Zeilen mit Farbwähler je Zustand baut ui/leds.js -->
+          <div id="led-colors" class="led-colors"></div>
+          <button id="led-default" class="link-btn" type="button">Standard wiederherstellen</button>
+          <p class="hint">Änderungen gehen sofort aufs Pad, wenn es verbunden ist. Ruhezustand: aus.</p>
+        </section>
+
+        <!-- Editor für eine Taste bzw. den Drehregler -->
+        <section id="editor" class="editor" hidden>
+          <div id="editor-title" class="binding-title">Taste</div>
+
+          <!-- Nur bei Tasten: Anzeigename (gilt für die ganze Taste) und Reiter Kurz / Lang -->
+          <label id="key-name-field" class="field" hidden>Anzeigename
+            <input id="key-name" maxlength="16" placeholder="leer: Aktion „Kurz“ wird angezeigt" />
+          </label>
+          <div id="key-tabs" class="tabs" role="tablist" aria-label="Kurz oder lang drücken" hidden>
+            <button type="button" role="tab" data-part="short">Kurz</button>
+            <button type="button" role="tab" data-part="long">Lang</button>
+          </div>
+
+          <!-- Nur beim Drehregler: welcher Teil bearbeitet wird -->
+          <div id="enc-tabs" class="tabs" role="tablist" aria-label="Teil des Drehreglers" hidden>
+            <button type="button" role="tab" data-part="left">Links drehen</button>
+            <button type="button" role="tab" data-part="right">Rechts drehen</button>
+            <button type="button" role="tab" data-part="short">Kurz drücken</button>
+            <button type="button" role="tab" data-part="long">Lang drücken</button>
+          </div>
+
+          <label class="field">Aktion
+            <select id="action-type">
+              <option value="none">Keine Aktion</option>
+              <option value="shortcut">Tastenkürzel</option>
+              <option value="text">Text</option>
+              <option value="media">Medientaste</option>
+              <option value="profile_next">Profilwechsel</option>
+              <option value="app">App</option>
+              <option value="web">Website</option>
+              <option value="system">Systemkommando</option>
+            </select>
+          </label>
+
+          <!-- Tastenkürzel: Modifier ankreuzen, Taste im Feld drücken -->
+          <div id="shortcut-box" class="box" hidden>
+            <div class="mods">
+              <label><input type="checkbox" id="mod-ctrl" /> Strg</label>
+              <label><input type="checkbox" id="mod-alt" /> Alt</label>
+              <label><input type="checkbox" id="mod-shift" /> Umschalt</label>
+              <label><input type="checkbox" id="mod-win" /> Win</label>
+            </div>
+            <input id="key-capture" readonly placeholder="Hier klicken und Taste drücken" />
+            <p class="hint">Strg, Alt und Umschalt werden beim Drücken automatisch übernommen.
+              Win bitte ankreuzen – Windows fängt Win-Kombinationen selbst ab.</p>
+          </div>
+
+          <!-- Text: wird in Tastendrücke für das gewählte Tastaturlayout übersetzt (keymap.js) -->
+          <div id="text-box" class="box" hidden>
+            <textarea id="text-input" rows="3" placeholder="Text eingeben"></textarea>
+            <p class="hint" id="text-info"></p>
+          </div>
+
+          <!-- Medientaste: Auswahl (Optionen baut ui/binding.js) -->
+          <div id="media-box" class="box" hidden>
+            <select id="media-code" aria-label="Medientaste"></select>
+          </div>
+
+          <!-- Profilwechsel: keine weiteren Felder -->
+          <div id="profile-box" class="box" hidden>
+            <p class="hint">Wechselt am Pad zum nächsten Profil (nach dem letzten wieder zum ersten).</p>
+          </div>
+
+          <!-- PC-Aktionen: führt Studio aus, nicht das Pad. Textfelder höchstens 255 Zeichen. -->
+          <!-- App: Datei, Verknüpfung, Ordner oder Dokument -->
+          <div id="app-box" class="box" hidden>
+            <label class="field">Pfad
+              <input id="app-path" maxlength="255" spellcheck="false" placeholder="z. B. C:\Windows\System32\calc.exe" />
+            </label>
+            <label class="field">Argumente (optional)
+              <input id="app-args" maxlength="255" spellcheck="false" />
+            </label>
+            <p class="hint">Wird geöffnet wie ein Doppelklick im Explorer. Nur, wenn Studio läuft.</p>
+          </div>
+
+          <!-- Website: nur http/https -->
+          <div id="web-box" class="box" hidden>
+            <label class="field">URL
+              <input id="web-url" maxlength="255" spellcheck="false" placeholder="https://…" />
+            </label>
+            <p class="hint">Öffnet im Standardbrowser. Nur, wenn Studio läuft.</p>
+          </div>
+
+          <!-- Systemkommando: Auswahl (Optionen baut ui/binding.js), bei „Eigener Befehl“ die Befehlszeile -->
+          <div id="system-box" class="box" hidden>
+            <label class="field">Kommando
+              <select id="system-op"></select>
+            </label>
+            <label id="system-line-field" class="field" hidden>Befehlszeile
+              <input id="system-line" maxlength="255" spellcheck="false" />
+            </label>
+            <p id="system-hint" class="hint"></p>
+          </div>
+
+          <p id="preview" class="preview"></p>
+          <p id="editor-error" class="error"></p>
+
+          <!-- Aktion testen: Countdown 3 s, dann führt das Pad (PC-Aktionen: Studio) die Eingabe aus (ui/binding.js, main.js).
+               „Aus Katalog“ zeigt statt des Editors den Katalog unten. -->
+          <div class="tool-buttons">
+            <button id="catalog-btn" type="button">Aus Katalog</button>
+            <button id="test-btn" class="test-btn" type="button">
+              <svg id="test-icon" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"></path></svg>
+              <span id="test-label">Aktion testen</span>
+            </button>
+          </div>
+          <div class="buttons">
+            <button id="apply-btn" type="button">Übernehmen</button>
+            <button id="cancel-btn" type="button">Abbrechen</button>
+          </div>
+          <!-- Text je nach „Automatisch übertragen“, gesetzt von ui/binding.js -->
+          <p id="apply-hint" class="hint"></p>
+        </section>
+
+        <!-- Aktions-Katalog: Liste baut ui/catalog.js aus catalog.js -->
+        <section id="catalog" class="editor" hidden>
+          <div id="catalog-title" class="binding-title"></div>
+          <input id="catalog-search" type="search" placeholder="Suchen" aria-label="Katalog durchsuchen" />
+          <div id="catalog-list" class="catalog-list"></div>
+          <div class="buttons">
+            <button id="catalog-apply" type="button">Übernehmen</button>
+            <button id="catalog-back" type="button">Zurück</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Overlay unter der Kopfleiste über den Spalten (ui/overlay.js). -->
+    <section id="overlay" class="overlay" hidden>
+      <div class="overlay-head">
+        <h1 id="overlay-title"></h1>
+        <button id="overlay-close" type="button" aria-label="Overlay schließen">Schließen <span class="hint">Esc</span></button>
+      </div>
+      <!-- Diagnose (ui/diag.js): links Eingänge live und Verbindung, rechts Test und Konflikte
+           und Debug-Ausgaben. -->
+      <div data-overlay="diag" hidden>
+        <div class="settings-grid">
+          <div class="diag-col">
+            <section class="settings-box" aria-labelledby="diag-live-title">
+              <h2 id="diag-live-title" class="col-title">EINGÄNGE LIVE</h2>
+              <div class="diag-live">
+                <!-- 12 Felder wie auf dem Pad: EC11, T1, T2, dann T3–T11 (baut ui/diag.js) -->
+                <div id="diag-grid" class="diag-grid" aria-label="Tasten und Drehregler"></div>
+                <div class="diag-values">
+                  <div class="diag-row"><span class="hint">Drehregler Position</span><span id="diag-enc-pos" class="mono"></span></div>
+                  <div class="diag-row"><span class="hint">Drehregler Taster</span><span id="diag-enc-sw"></span></div>
+                  <div class="diag-row"><span class="hint">Statusleiste</span><span id="diag-led" class="diag-led"><span id="diag-led-dot" class="diag-dot"></span><span id="diag-led-text"></span></span></div>
+                  <button id="diag-led-test" type="button">LED-Test</button>
+                </div>
+              </div>
+              <!-- Ereignisprotokoll: die 8 neuesten Meldungen des Pads -->
+              <div id="diag-events" class="diag-events mono"></div>
+            </section>
+            <section class="settings-box" aria-labelledby="diag-conn-title">
+              <h2 id="diag-conn-title" class="col-title">VERBINDUNG</h2>
+              <div id="diag-conn"></div>
+            </section>
+          </div>
+          <div class="diag-col">
+            <section class="settings-box" aria-labelledby="diag-hints-title">
+              <h2 id="diag-hints-title" class="col-title">TEST UND KONFLIKTE</h2>
+              <ul id="diag-hints" class="diag-hints"></ul>
+              <p id="diag-hints-sum" class="hint"></p>
+            </section>
+            <section class="settings-box" aria-labelledby="diag-debug-title">
+              <div class="diag-head">
+                <h2 id="diag-debug-title" class="col-title">DEBUG-AUSGABEN</h2>
+                <button id="diag-debug" class="switch" type="button" role="switch" aria-checked="false"
+                  aria-labelledby="diag-debug-title"><span class="switch-knob"></span></button>
+              </div>
+              <div id="diag-debug-log" class="diag-log mono" tabindex="0" aria-label="Debug-Zeilen der Firmware"></div>
+              <p id="diag-debug-hint" class="hint"></p>
+            </section>
+          </div>
+        </div>
+      </div>
+      <!-- Einstellungen: Kästen in zwei Spalten (ui/settings.js). Weitere Kästen mit ihren Schritten. -->
+      <div data-overlay="settings" hidden>
+        <div class="settings-grid">
+          <section class="settings-box" aria-labelledby="settings-pad-title">
+            <h2 id="settings-pad-title" class="col-title">PAD</h2>
+            <div class="settings-row">
+              <label for="long-ms" class="settings-label">Zeit für langes Drücken
+                <span class="hint">Gilt für alle Tasten und den Drehregler</span>
+              </label>
+              <span class="settings-value">
+                <input id="long-ms" type="number" min="200" max="2000" step="50" /> ms
+              </span>
+            </div>
+            <!-- Schalter: role="switch" + aria-checked, gesetzt von ui/settings.js -->
+            <div class="settings-row">
+              <span id="auto-transfer-label" class="settings-label">Automatisch aufs Pad übertragen
+                <span class="hint">Sonst über den Knopf „Übertragen“</span>
+              </span>
+              <button id="auto-transfer" class="switch" type="button" role="switch" aria-checked="false"
+                aria-labelledby="auto-transfer-label"><span class="switch-knob"></span></button>
+            </div>
+          </section>
+          <!-- Updates: Firmware des Pads; Texte und Knopf setzt ui/settings.js.
+               Die Zeile für Studio kommt mit dem Hinweis auf neue Studio-Versionen. -->
+          <section class="settings-box" aria-labelledby="settings-updates-title">
+            <h2 id="settings-updates-title" class="col-title">UPDATES</h2>
+            <div class="settings-row">
+              <span class="settings-label"><span id="fw-version">Firmware</span>
+                <span id="fw-hint" class="hint"></span>
+              </span>
+              <button id="fw-update" class="update-btn" type="button" hidden>Aktualisieren</button>
+            </div>
+            <p id="fw-info" class="hint" aria-live="polite"></p>
+          </section>
+          <!-- Studio: Mit Windows starten, Tastaturlayout, Beenden; Werte setzt ui/settings.js. -->
+          <section class="settings-box" aria-labelledby="settings-studio-title">
+            <h2 id="settings-studio-title" class="col-title">STUDIO</h2>
+            <div class="settings-row">
+              <span id="autostart-label" class="settings-label">Mit Windows starten
+                <span class="hint">Startet ohne Fenster im Infobereich</span>
+                <span data-setting="autostart-error" class="error"></span>
+              </span>
+              <button data-setting="autostart" class="switch" type="button" role="switch" aria-checked="false"
+                aria-labelledby="autostart-label"><span class="switch-knob"></span></button>
+            </div>
+            <div class="settings-row">
+              <label for="keyboard-layout" class="settings-label">Tastaturlayout am PC
+                <span class="hint">Auswahl aus den in Windows installierten Layouts</span>
+              </label>
+              <select id="keyboard-layout" data-setting="keyboard-layout"></select>
+            </div>
+            <p data-setting="keyboard-layout-hint" class="hint"></p>
+            <div class="settings-row">
+              <span class="settings-label">Einrichtungsassistent
+                <span class="hint">Pad verbinden, Tasten zuordnen, Grundeinstellungen</span>
+              </span>
+              <button id="setup-start" type="button">Erneut starten</button>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Studio beenden
+                <span class="hint">Das X am Fenster schließt nur in den Infobereich</span>
+              </span>
+              <button id="quit-btn" type="button">Beenden</button>
+            </div>
+          </section>
+          <!-- Daten: Backup, Wiederherstellen, Alles zurücksetzen (ui/settings.js). Rückfrage im Knopf:
+               erster Klick fragt, zweiter führt aus, Verlassen des Knopfs bricht ab. -->
+          <section class="settings-box" aria-labelledby="settings-data-title">
+            <h2 id="settings-data-title" class="col-title">DATEN</h2>
+            <p class="hint">Ein Backup enthält alle Profile und die Studio-Einstellungen. Einzelne Profile setzt du über ihr Menü in der Profilliste zurück.</p>
+            <div class="data-buttons">
+              <button id="backup-save" type="button">Backup erstellen …</button>
+              <button id="backup-restore" type="button">Wiederherstellen …</button>
+              <button id="reset-all" class="danger" type="button">Alles zurücksetzen …</button>
+            </div>
+            <p id="data-info" class="hint" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abgleich Pad ↔ PC (ui/sync.js): Dialog über dem abgedunkelten Fenster.
+         Die Zeilen und die aufklappbare Vergleichsansicht baut ui/sync.js. -->
+    <div id="sync-backdrop" class="sync-backdrop" hidden>
+      <section class="sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+        <div class="sync-head">
+          <h1 id="sync-title">Pad und PC haben unterschiedliche Stände</h1>
+          <p class="hint">Wähle pro Profil, welcher Stand bleibt. Übertragen wird erst, wenn du auf „Übernehmen“ klickst.</p>
+        </div>
+        <div class="sync-colhead">
+          <span>PROFIL</span>
+          <span class="sync-all">BEHALTEN
+            <button id="sync-all-pc" type="button">alle PC</button>
+            <button id="sync-all-pad" type="button">alle Pad</button>
+          </span>
+        </div>
+        <div id="sync-rows"></div>
+        <p id="sync-equal" class="hint sync-note"></p>
+        <div class="sync-foot">
+          <p id="sync-hint" class="hint"></p>
+          <button id="sync-later" type="button">Später</button>
+          <button id="sync-apply" class="primary" type="button">Übernehmen</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Einrichtungsassistent (ui/setup.js): eigene Ansicht über dem ganzen Fenster, auch über der
+         Kopfleiste. Je Schritt ein Abschnitt mit data-setup, sichtbar ist nur der aktuelle.
+         Überschrift, Text und Schrittanzeige setzt ui/setup.js. -->
+    <section id="setup" class="setup" aria-labelledby="setup-title" hidden>
+      <div class="setup-head">
+        <div class="setup-logo">
+          <img class="logo" src="logo.svg" alt="" draggable="false" />
+          <span>SIGNET<span class="setup-sub">EINRICHTUNG</span></span>
+        </div>
+        <button id="setup-later" type="button">Später einrichten</button>
+      </div>
+      <ol id="setup-steps" class="setup-steps" aria-label="Schritte"></ol>
+      <div class="setup-body">
+        <h1 id="setup-title" tabindex="-1" aria-live="polite"></h1>
+        <p id="setup-text" class="hint"></p>
+        <!-- Pad verbinden: Statusleuchte wie in der Kopfleiste, darunter die ausführliche Meldung -->
+        <div data-setup="connect" hidden>
+          <div class="setup-status" aria-live="polite">
+            <div id="setup-light" class="status disconnected">
+              <span class="status-light"></span>
+              <span id="setup-status-text"></span>
+            </div>
+            <p id="setup-detail" class="hint"></p>
+          </div>
+        </div>
+        <!-- Tasten lernen: Pad-Bild mit allen Stellen (baut ui/setup.js), Fortschritt, Hinweis -->
+        <div data-setup="learn" hidden>
+          <button id="learn-again" type="button">Neu lernen</button>
+          <div id="learn-view" class="learn-view">
+            <div id="learn-pad" class="pad" aria-hidden="true"></div>
+            <div class="learn-progress">
+              <span id="learn-count"></span>
+              <span class="learn-bar"><span id="learn-bar"></span></span>
+            </div>
+          </div>
+          <p id="learn-info" class="hint" aria-live="polite"></p>
+        </div>
+        <!-- Grundeinstellungen: dieselben zwei Einstellungen wie unter Einstellungen › Studio. data-setting:
+             Verbindung und Anzeige übernimmt ui/settings.js für alle Elemente mit derselben Kennzeichnung. -->
+        <div data-setup="basics" hidden>
+          <div class="settings-box setup-box">
+            <div class="settings-row">
+              <label for="setup-layout" class="settings-label">Tastaturlayout am PC
+                <span class="hint">Damit Texte und Kürzel richtig ankommen</span>
+              </label>
+              <select id="setup-layout" data-setting="keyboard-layout"></select>
+            </div>
+            <p data-setting="keyboard-layout-hint" class="hint"></p>
+            <div class="settings-row">
+              <span id="setup-autostart-label" class="settings-label">Mit Windows starten
+                <span class="hint">Nötig, damit Apps, Websites und Systemkommandos immer gehen</span>
+                <span data-setting="autostart-error" class="error"></span>
+              </span>
+              <button data-setting="autostart" class="switch" type="button" role="switch" aria-checked="false"
+                aria-labelledby="setup-autostart-label"><span class="switch-knob"></span></button>
+            </div>
+          </div>
+        </div>
+        <!-- Fertig: Zusammenfassung (ui/setup.js) -->
+        <div data-setup="done" hidden>
+          <div class="settings-box setup-box">
+            <div class="settings-row"><span>Pad</span><span id="done-pad" class="settings-value"></span></div>
+            <div class="settings-row"><span>Tastaturlayout am PC</span><span id="done-layout" class="settings-value"></span></div>
+            <div class="settings-row"><span>Mit Windows starten</span><span id="done-autostart" class="settings-value"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="setup-foot">
+        <button id="setup-back" type="button">Zurück</button>
+        <div class="setup-next">
+          <button id="learn-back" type="button">Letzte wiederholen</button>
+          <button id="learn-skip" type="button">Überspringen</button>
+          <button id="setup-next" class="primary" type="button">Weiter</button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

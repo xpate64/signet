@@ -1,0 +1,4 @@
+-DUSB_MANUFACTURER=\"xpate64\"
+-DUSB_PRODUCT=\"Signet\"
+-Wno-builtin-macro-redefined
+-D__FILE__=__FILE_NAME__
