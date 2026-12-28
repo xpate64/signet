@@ -39,6 +39,8 @@
 //  - Firmware-Update: Die Firmware ist fest eingebaut (firmware/signet.bin). "fw_version" liefert
 //    ihre Version, "fw_update" überträgt sie in den unbenutzten Programmbereich des Pads und meldet dabei
 //    den Fortschritt in Prozent als Ereignis "fw-progress".
+//  - Neue Studio-Version: Die Oberfläche fragt GitHub selbst ab (release.js) und meldet eine neue Version mit
+//    "update_hint" als Windows-Benachrichtigung.
 // Protokoll: Kurzfassung in docs/entwicklung.md, Einzelheiten in firmware/signet/signet.ino.
 
 use serde::Serialize;
@@ -1426,6 +1428,14 @@ fn tray_hint(app: AppHandle) -> Result<(), String> {
     notify(&app, "Studio läuft im Infobereich weiter", body)
 }
 
+/// Hinweis auf eine neue Studio-Version. Ob sie schon gemeldet wurde, weiß die Oberfläche (Merker in
+/// studio.json); sie setzt ihn nur, wenn hier kein Fehler zurückkommt.
+#[tauri::command]
+fn update_hint(app: AppHandle, version: String) -> Result<(), String> {
+    let title = format!("Signet Studio {version} ist verfügbar");
+    notify(&app, &title, "Herunterladen in Studio unter Einstellungen › Updates.")
+}
+
 /// Startet Studio mit diesem Argument, bleibt das Fenster zu (nur Infobereich).
 const HIDDEN_ARG: &str = "--hidden";
 
@@ -1509,7 +1519,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             pad_status, pad_request, pad_diag, load_file, save_file, keyboard_layouts,
             backup_save, backup_open, pc_test, drop_action, file_icon, tray_update, tray_hint, quit,
-            autostart_get, autostart_set, fw_version, fw_update
+            autostart_get, autostart_set, fw_version, fw_update, update_hint
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

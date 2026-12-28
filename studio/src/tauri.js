@@ -209,6 +209,9 @@ export const trayUpdate = (status, profile) => invoke("tray_update", { status, p
 // Benachrichtigung „Studio läuft im Infobereich weiter“ zeigen; Fehler, wenn das nicht geht
 export const trayHint = () => invoke("tray_hint");
 
+// Benachrichtigung über eine neue Studio-Version zeigen; Fehler, wenn das nicht geht
+export const updateHint = (version) => invoke("update_hint", { version });
+
 // „Mit Windows starten“: Stand aus der Registry lesen bzw. schalten → true/false (Stand danach).
 // Fehler kommen als Text, hier als Error.
 async function autostart(name, args) {

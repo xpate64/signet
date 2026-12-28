@@ -66,7 +66,12 @@ const state = {
   // keyboard_layout: gewähltes Tastaturlayout (KLID) oder null = noch nicht gewählt
   // tray_hint_shown: Hinweis „läuft im Infobereich weiter“ wurde schon gezeigt
   // setup_done: Einrichtungsassistent wurde auf diesem PC schon einmal abgeschlossen
-  studio: { auto_transfer: false, keyboard_layout: null, tray_hint_shown: false, setup_done: false },
+  // update_check: automatisch nach neuen Studio-Versionen suchen
+  // update_reported: neue Version, auf die schon hingewiesen wurde (jede nur einmal), oder null
+  studio: {
+    auto_transfer: false, keyboard_layout: null, tray_hint_shown: false, setup_done: false,
+    update_check: true, update_reported: null,
+  },
   keyboardLayouts: [],        // in Windows installierte Layouts aus lib.rs: [{ id, name, active }]
   // Mit Windows starten: Stand aus der Registry, null = unbekannt; autostartError: Fehlertext oder ""
   autostart: null,

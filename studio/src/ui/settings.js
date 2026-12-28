@@ -15,7 +15,8 @@
 // main.js (onBackup, onRestore, onRestoreConfirm, onResetConfirm), die Rückfrage im Zustand (dataAsk).
 // Kasten „Updates“: Firmware des Pads; onFwUpdate() überträgt die in Studio eingebaute (main.js).
 // Darunter Studio selbst: onStudioCheck() fragt GitHub nach der neuesten Version, onStudioDownload() öffnet
-// die Seite zum Herunterladen im Browser.
+// die Seite zum Herunterladen im Browser. Schalter „Automatisch nach Updates suchen“: onUpdateCheck(on)
+// speichert ihn in studio.json.
 import { isSupportedLayout, LAYOUTS } from "../keymap.js";
 import {
   activeKeyboardLayout, fwRunning, fwUpdateAvailable, getState, keyboardLayoutId, LONG_MS_MAX, LONG_MS_MIN, LONG_MS_STEP, setDataAsk,
@@ -33,10 +34,12 @@ function normalizeLongMs(raw) {
 
 // Einmal beim Start: Feld verbinden.
 export function initSettings({ onLongMs, onAutoTransfer, onKeyboardLayout, onBackup, onRestore,
-  onRestoreConfirm, onResetConfirm, onAutostart, onQuit, onFwUpdate, onStudioCheck, onStudioDownload }) {
+  onRestoreConfirm, onResetConfirm, onAutostart, onQuit, onFwUpdate, onStudioCheck, onStudioDownload,
+  onUpdateCheck }) {
   $("#fw-update").addEventListener("click", onFwUpdate);
   $("#studio-check").addEventListener("click", onStudioCheck);
   $("#studio-download").addEventListener("click", onStudioDownload);
+  $("#update-check").addEventListener("click", () => onUpdateCheck(!getState().studio.update_check));
   settingEls("autostart").forEach((el) => el.addEventListener("click", () => onAutostart(!getState().autostart)));
   $("#setup-start").addEventListener("click", startSetup);
   $("#quit-btn").addEventListener("click", onQuit);
@@ -154,6 +157,7 @@ function renderStudioUpdate(s) {
   $("#studio-checked").textContent = checking ? "Prüfung läuft …" : checkedText(checkedAt);
   $("#studio-error").textContent = error;
   $("#studio-check").disabled = checking;
+  $("#update-check").setAttribute("aria-checked", String(s.studio.update_check));
 }
 
 // Kasten „Daten“: Beschriftung der Knöpfe je nach Rückfrage, Hinweis darunter

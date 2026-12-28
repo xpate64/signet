@@ -9,7 +9,7 @@ import {
   redo, removedProfiles, select, setActiveProfile, setAutostart, setConnection, setLive,
   setDraft, setDroppedAction, setIcon, setKeyPart, setLongMs, setPadData, setPadSettings, setSaved, setStatusError, setStudioSettings, setSynced, setTest,
   setTransfer, closeSetup, setupNeeded, startSetup, learnedPins, learnFailed, learnPin, learnSaved, learnSaving, learnSilent, fwFailed, fwProgress, fwRunning, fwSent, fwSilent, fwStart, fwUpdateAvailable, setFwBuiltIn,
-  setStudioVersion, studioCheckDone, studioCheckStart, studioUpdateFailed,
+  setStudioVersion, studioCheckDone, studioCheckStart, studioUpdateAvailable, studioUpdateFailed,
   settingsPending, subscribe, syncResult, syncRows, takeSyncResult, undo,
 } from "./state.js";
 import { latestVersion, RELEASE_PAGE } from "./release.js";
@@ -638,7 +638,10 @@ async function confirmRestore() {
   const backup = getState().restoreCandidate;
   if (!backup) return;
   await stepHistory(() => restoreBackup(backup));
-  changeStudioSettings({ keyboard_layout: backup.studio?.keyboard_layout ?? null });
+  changeStudioSettings({
+    keyboard_layout: backup.studio?.keyboard_layout ?? null,
+    update_check: backup.studio?.update_check ?? true,       // fehlt in älteren Backups
+  });
   changeAutoTransfer(!!backup.studio?.auto_transfer);
   setDataInfo(`Backup vom ${backupDate(backup.created)} wiederhergestellt.`);
 }
@@ -741,15 +744,46 @@ async function loadStudioVersion() {
   }
 }
 
-// Knopf „Nach Updates suchen“: neueste Version bei GitHub abfragen
-async function checkStudioUpdate() {
+// Neueste Version bei GitHub abfragen: über den Knopf „Nach Updates suchen“ oder automatisch (auto = true).
+// Automatisch bleibt ein Fehler still (z. B. kein Internet), dafür meldet eine Benachrichtigung eine neue Version,
+// jede nur einmal. Beim Knopf steht das Ergebnis im Fenster, die Version gilt damit auch als gemeldet.
+async function checkStudioUpdate(auto) {
   if (getState().studioUpdate.checking) return;
   studioCheckStart();
   try {
     studioCheckDone(await latestVersion());
   } catch (err) {
-    studioUpdateFailed(`Prüfung fehlgeschlagen: ${err.message}.`);
+    studioUpdateFailed(auto ? "" : `Prüfung fehlgeschlagen: ${err.message}.`);
+    return;
   }
+  const s = getState();
+  const { latest } = s.studioUpdate;
+  if (!studioUpdateAvailable(s) || latest === s.studio.update_reported) return;
+  try {
+    if (auto) await tauri.updateHint(latest);
+    changeStudioSettings({ update_reported: latest });
+  } catch {
+    // Grund steht schon im Terminal (notify() in lib.rs); neuer Versuch bei der nächsten Prüfung
+  }
+}
+
+// Automatisch suchen (Schalter in Einstellungen › Updates, studio.json update_check): beim Start und 24 h nach
+// der letzten gelungenen Prüfung. Ob sie fällig ist, wird stündlich nachgesehen. So klappt es auch, wenn beim
+// Start noch kein Internet da war oder der PC zwischendurch geschlafen hat.
+const UPDATE_EVERY_MS = 24 * 60 * 60 * 1000;
+const UPDATE_LOOK_MS = 60 * 60 * 1000;
+
+function autoCheckStudio() {
+  const { studio, studioUpdate } = getState();
+  if (!studio.update_check) return;
+  if (studioUpdate.checkedAt && Date.now() - studioUpdate.checkedAt < UPDATE_EVERY_MS) return;
+  checkStudioUpdate(true);
+}
+
+// Schalter umgelegt; beim Einschalten gleich suchen, wenn es fällig ist
+function changeUpdateCheck(on) {
+  changeStudioSettings({ update_check: on });
+  if (on) autoCheckStudio();
 }
 
 // Knopf „Herunterladen“: Seite mit dem neuesten Release im Browser öffnen
@@ -871,8 +905,9 @@ window.addEventListener("DOMContentLoaded", async () => {
     onAutostart: changeAutostart,
     onQuit: tauri.quit,
     onFwUpdate: updateFirmware,
-    onStudioCheck: checkStudioUpdate,
+    onStudioCheck: () => checkStudioUpdate(false),
     onStudioDownload: downloadStudio,
+    onUpdateCheck: changeUpdateCheck,
   });
   initLeds({ onCommit: commitLed });
   initSync({ onApply: applySync });
@@ -898,6 +933,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   await loadFwVersion();
   await loadStudioVersion();
   autoStartSetup();                  // erst jetzt: studio.json sagt, ob er schon abgeschlossen wurde
+  autoCheckStudio();                 // ohne await: Der Start wartet nicht auf GitHub
+  setInterval(autoCheckStudio, UPDATE_LOOK_MS);
 
   // Auf Statusänderungen aus dem Hintergrund-Thread hören …
   await tauri.onPadStatus(showStatus);
