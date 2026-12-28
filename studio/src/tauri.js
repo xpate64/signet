@@ -6,6 +6,7 @@
 // listen("name", …) empfängt Ereignisse, die Rust mit app.emit("name", …) sendet.
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
+const { getVersion } = window.__TAURI__.app;
 
 // Fehlercodes des Pads → deutscher Text
 const PAD_ERRORS = {
@@ -99,6 +100,9 @@ export async function testPcAction(action) {
   }
 }
 
+// Adresse im Browser öffnen: derselbe Weg wie die Aktion „Website“
+export const openUrl = (url) => testPcAction({ type: "web", url });
+
 // Debug-Ausgaben der Firmware an/aus, gilt bis zum nächsten Start des Pads.
 export const setDebug = async (on) => {
   await padRequest({ cmd: "debug", on });
@@ -136,6 +140,9 @@ export async function fwUpdate() {
     throw padError(err);
   }
 }
+
+// Version dieses Studios (steht in tauri.conf.json), z. B. "0.4.1"
+export const studioVersion = () => getVersion();
 
 // Fortschritt der Übertragung; handler bekommt Prozent (0–100).
 export const onFwProgress = (handler) => listen("fw-progress", (event) => handler(event.payload));

@@ -94,7 +94,7 @@ export function renderBinding(s) {
   $("#binding-hint").textContent = editedProfile(s)
     ? "Taste, Drehregler oder Statusleiste auf dem Pad anklicken."
     : "Noch keine Profile – bitte das Pad anschließen.";
-  // Hinweis unter „Übernehmen“: wie die Änderung aufs Pad kommt (G2b)
+  // Hinweis unter „Übernehmen“: wie die Änderung aufs Pad kommt
   $("#apply-hint").textContent = s.studio.auto_transfer
     ? "„Übernehmen“ merkt die Änderung in Studio vor. Aufs Pad geht sie automatisch."
     : "„Übernehmen“ merkt die Änderung in Studio vor. Aufs Pad kommt sie mit „Übertragen“ oben links.";

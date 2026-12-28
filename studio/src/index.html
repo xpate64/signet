@@ -280,8 +280,7 @@
                 aria-labelledby="auto-transfer-label"><span class="switch-knob"></span></button>
             </div>
           </section>
-          <!-- Updates: Firmware des Pads; Texte und Knopf setzt ui/settings.js.
-               Die Zeile für Studio kommt mit dem Hinweis auf neue Studio-Versionen. -->
+          <!-- Updates: Firmware des Pads und Studio selbst; Texte und Knöpfe setzt ui/settings.js. -->
           <section class="settings-box" aria-labelledby="settings-updates-title">
             <h2 id="settings-updates-title" class="col-title">UPDATES</h2>
             <div class="settings-row">
@@ -291,6 +290,18 @@
               <button id="fw-update" class="update-btn" type="button" hidden>Aktualisieren</button>
             </div>
             <p id="fw-info" class="hint" aria-live="polite"></p>
+            <div class="settings-row">
+              <span class="settings-label"><span id="studio-version">Studio</span>
+                <span id="studio-hint" class="hint"></span>
+              </span>
+              <button id="studio-download" class="update-btn" type="button" hidden>Herunterladen</button>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label" aria-live="polite"><span id="studio-checked" class="hint"></span>
+                <span id="studio-error" class="hint error"></span>
+              </span>
+              <button id="studio-check" type="button">Nach Updates suchen</button>
+            </div>
           </section>
           <!-- Studio: Mit Windows starten, Tastaturlayout, Beenden; Werte setzt ui/settings.js. -->
           <section class="settings-box" aria-labelledby="settings-studio-title">

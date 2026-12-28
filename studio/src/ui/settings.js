@@ -14,11 +14,12 @@
 // Kasten „Daten“: Backup erstellen, Wiederherstellen, Alles zurücksetzen. Die Abläufe liegen in
 // main.js (onBackup, onRestore, onRestoreConfirm, onResetConfirm), die Rückfrage im Zustand (dataAsk).
 // Kasten „Updates“: Firmware des Pads; onFwUpdate() überträgt die in Studio eingebaute (main.js).
-// Weitere Zeilen kommen mit ihren Schritten.
+// Darunter Studio selbst: onStudioCheck() fragt GitHub nach der neuesten Version, onStudioDownload() öffnet
+// die Seite zum Herunterladen im Browser.
 import { isSupportedLayout, LAYOUTS } from "../keymap.js";
 import {
   activeKeyboardLayout, fwRunning, fwUpdateAvailable, getState, keyboardLayoutId, LONG_MS_MAX, LONG_MS_MIN, LONG_MS_STEP, setDataAsk,
-  setDataInfo, startSetup,
+  setDataInfo, startSetup, studioUpdateAvailable,
 } from "../state.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -32,8 +33,10 @@ function normalizeLongMs(raw) {
 
 // Einmal beim Start: Feld verbinden.
 export function initSettings({ onLongMs, onAutoTransfer, onKeyboardLayout, onBackup, onRestore,
-  onRestoreConfirm, onResetConfirm, onAutostart, onQuit, onFwUpdate }) {
+  onRestoreConfirm, onResetConfirm, onAutostart, onQuit, onFwUpdate, onStudioCheck, onStudioDownload }) {
   $("#fw-update").addEventListener("click", onFwUpdate);
+  $("#studio-check").addEventListener("click", onStudioCheck);
+  $("#studio-download").addEventListener("click", onStudioDownload);
   settingEls("autostart").forEach((el) => el.addEventListener("click", () => onAutostart(!getState().autostart)));
   $("#setup-start").addEventListener("click", startSetup);
   $("#quit-btn").addEventListener("click", onQuit);
@@ -95,6 +98,7 @@ export function renderSettings(s) {
     el.textContent = s.autostartError && `Ging nicht: ${s.autostartError}`;
   });
   renderFirmware(s);
+  renderStudioUpdate(s);
   renderKeyboardLayout(s);
   renderData(s);
 }
@@ -123,6 +127,33 @@ function renderFirmware(s) {
     ? "Die Firmware ist zu alt für dieses Studio. Bis zum Update gehen Übertragen und PC-Aktionen nicht."
     : "");
   line.classList.toggle("error", error);
+}
+
+// Zeitpunkt der letzten Prüfung: „heute, 16:40“, an anderen Tagen „28.12., 16:40“
+function checkedText(date) {
+  if (!date) return "Noch nicht geprüft";
+  const day = date.toDateString() === new Date().toDateString()
+    ? "heute"
+    : date.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  return `Zuletzt geprüft: ${day}, ${date.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+// Kasten „Updates“, Zeilen zu Studio: eigene Version, darunter ob es auf GitHub eine neuere gibt; dann die letzte
+// Prüfung mit dem Knopf „Nach Updates suchen“
+function renderStudioUpdate(s) {
+  const { latest, checkedAt, checking, error } = s.studioUpdate;
+  const available = studioUpdateAvailable(s);
+  let hint = "Aktuell";
+  if (!latest || !s.studioVersion) hint = "Neueste Version unbekannt";
+  else if (available) hint = `Version ${latest} verfügbar`;
+  else if (latest !== s.studioVersion) hint = `Neuer als die veröffentlichte (${latest})`;
+  $("#studio-version").textContent = s.studioVersion ? `Studio ${s.studioVersion}` : "Studio";
+  $("#studio-hint").textContent = hint;
+  $("#studio-hint").classList.toggle("available", available);
+  $("#studio-download").hidden = !available;
+  $("#studio-checked").textContent = checking ? "Prüfung läuft …" : checkedText(checkedAt);
+  $("#studio-error").textContent = error;
+  $("#studio-check").disabled = checking;
 }
 
 // Kasten „Daten“: Beschriftung der Knöpfe je nach Rückfrage, Hinweis darunter

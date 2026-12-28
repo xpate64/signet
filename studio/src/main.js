@@ -9,8 +9,10 @@ import {
   redo, removedProfiles, select, setActiveProfile, setAutostart, setConnection, setLive,
   setDraft, setDroppedAction, setIcon, setKeyPart, setLongMs, setPadData, setPadSettings, setSaved, setStatusError, setStudioSettings, setSynced, setTest,
   setTransfer, closeSetup, setupNeeded, startSetup, learnedPins, learnFailed, learnPin, learnSaved, learnSaving, learnSilent, fwFailed, fwProgress, fwRunning, fwSent, fwSilent, fwStart, fwUpdateAvailable, setFwBuiltIn,
+  setStudioVersion, studioCheckDone, studioCheckStart, studioUpdateFailed,
   settingsPending, subscribe, syncResult, syncRows, takeSyncResult, undo,
 } from "./state.js";
+import { latestVersion, RELEASE_PAGE } from "./release.js";
 import { initHeader, renderHeader } from "./ui/header.js";
 import { initPad, keyAt, markDropKey, renderPad } from "./ui/pad.js";
 import { applyCatalogAction, initBinding, renderBinding } from "./ui/binding.js";
@@ -117,7 +119,7 @@ async function transfer() {
 }
 
 // ---------------------------------------------------------------------------
-// Automatisch übertragen (G2b, Schalter in Einstellungen › Pad, studio.json auto_transfer)
+// Automatisch übertragen (Schalter in Einstellungen › Pad, studio.json auto_transfer)
 //
 // Nach jeder Konfigurationsänderung wird AUTO_DELAY_MS gewartet; kommt in der Zeit eine weitere,
 // beginnt die Wartezeit neu (mehrere schnelle Änderungen, z. B. wiederholtes Strg+Z, gehen gesammelt
@@ -730,6 +732,35 @@ async function loadFwVersion() {
   }
 }
 
+// Version dieses Studios holen, einmal beim Start. Geht das nicht, wird keine neue Version gemeldet.
+async function loadStudioVersion() {
+  try {
+    setStudioVersion(await tauri.studioVersion());
+  } catch {
+    setStudioVersion(null);
+  }
+}
+
+// Knopf „Nach Updates suchen“: neueste Version bei GitHub abfragen
+async function checkStudioUpdate() {
+  if (getState().studioUpdate.checking) return;
+  studioCheckStart();
+  try {
+    studioCheckDone(await latestVersion());
+  } catch (err) {
+    studioUpdateFailed(`Prüfung fehlgeschlagen: ${err.message}.`);
+  }
+}
+
+// Knopf „Herunterladen“: Seite mit dem neuesten Release im Browser öffnen
+async function downloadStudio() {
+  try {
+    await tauri.openUrl(RELEASE_PAGE);
+  } catch (err) {
+    studioUpdateFailed(`Seite lässt sich nicht öffnen: ${err.message}`);
+  }
+}
+
 const FW_SILENT_MS = 20000;          // so lange darf das Pad nach dem Update für den Neustart brauchen
 let fwTimer = null;
 
@@ -840,6 +871,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     onAutostart: changeAutostart,
     onQuit: tauri.quit,
     onFwUpdate: updateFirmware,
+    onStudioCheck: checkStudioUpdate,
+    onStudioDownload: downloadStudio,
   });
   initLeds({ onCommit: commitLed });
   initSync({ onApply: applySync });
@@ -863,6 +896,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   await loadKeyboardLayouts();       // vor den Profilen: Texte werden gleich im richtigen Layout angezeigt
   await loadSavedFiles();
   await loadFwVersion();
+  await loadStudioVersion();
   autoStartSetup();                  // erst jetzt: studio.json sagt, ob er schon abgeschlossen wurde
 
   // Auf Statusänderungen aus dem Hintergrund-Thread hören …

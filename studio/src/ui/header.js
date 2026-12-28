@@ -4,6 +4,7 @@
 // Overlay (ui/overlay.js).
 import {
   canRedo, canUndo, fwUpdateAvailable, getState, pendingProfiles, removedProfiles, setOverlay, settingsPending, showSyncDialog,
+  studioUpdateAvailable,
 } from "../state.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -62,7 +63,7 @@ export function renderHeader(s) {
   // Übertragungsstand: was nicht auf dem Pad ist (geänderte, neue und gelöschte Profile), und
   // Knopf „Übertragen“. Bei offenem Abgleich stattdessen nur der Knopf „Abgleich offen“:
   // Übertragen würde dann Änderungen auf dem Pad ohne Rückfrage überschreiben.
-  // Automatisch übertragen (G2b): Knopf nur nach einem Fehler (Hinweis steht da, Übertragen läuft nicht).
+  // Automatisch übertragen: Knopf nur nach einem Fehler (Hinweis steht da, Übertragen läuft nicht).
   const n = pendingProfiles(s).length + removedProfiles(s).length;
   const withSettings = settingsPending(s);
   const pending = n > 0 || withSettings;
@@ -86,7 +87,7 @@ export function renderHeader(s) {
     btn.setAttribute("aria-pressed", String(btn.dataset.open === s.overlay)));
 
   // Punkt am Knopf „Einstellungen“ (CSS), solange es dort unter „Updates“ etwas zu aktualisieren gibt
-  const update = fwUpdateAvailable(s);
+  const update = fwUpdateAvailable(s) || studioUpdateAvailable(s);
   $("#settings-btn").classList.toggle("has-update", update);
   $("#settings-btn").title = update ? "Update verfügbar" : "";
 

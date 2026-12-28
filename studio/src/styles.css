@@ -1020,7 +1020,8 @@ button:active {
   gap: 12px;
   min-height: 40px;
 }
-.settings-row + .settings-row {
+.settings-row + .settings-row,
+#fw-info + .settings-row {
   border-top: 1px solid var(--line);
 }
 .settings-label {
@@ -1061,8 +1062,15 @@ button:active {
   opacity: 0.5;
   cursor: default;
 }
-#fw-info.error {
+#fw-info.error,
+#studio-error.error {
   color: var(--danger);
+}
+#fw-info:empty {
+  margin: 0;
+}
+#studio-check {
+  flex: none;
 }
 
 /* Kasten „Daten“: Knöpfe in einer Reihe, „Alles zurücksetzen“ rechts und rot */

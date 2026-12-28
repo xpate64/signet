@@ -78,6 +78,11 @@ const state = {
   //   target = Version, die aufs Pad soll; percent = Fortschritt; info/error = Hinweis unter der Zeile
   fwBuiltIn: null,
   fwUpdate: FW_IDLE,
+  // Neue Studio-Version (Einstellungen › Updates): studioVersion = Version dieses Studios (null = unbekannt),
+  // latest = neueste Version auf GitHub und checkedAt = Zeitpunkt der letzten gelungenen Prüfung (null = noch
+  // keine), checking = Prüfung läuft, error = Fehlertext oder ""
+  studioVersion: null,
+  studioUpdate: { latest: null, checkedAt: null, checking: false, error: "" },
   // Aktion testen: null | { stage: "count", left: 3…1 } (Countdown) | { stage: "run" } (läuft)
   // | { stage: "done" } (kurz „✓ Ausgeführt“). testError: Fehlertext des letzten Tests
   // bzw. einer abgelegten Datei oder "".
@@ -625,6 +630,36 @@ export function fwSilent() {
     info: "Das Pad meldet sich nicht zurück. Zieh es ab und steck es wieder an, dann startet die bisherige Firmware." };
   update({ fwUpdate: fw, statusText: disconnectedText(fw) });
 }
+
+// ---------------------------------------------------------------------------
+// Neue Studio-Version
+
+// Gibt es auf GitHub eine neuere Version als dieses Studio?
+export function studioUpdateAvailable(s) {
+  const { latest } = s.studioUpdate;
+  return !!latest && !!s.studioVersion && compareVersions(latest, s.studioVersion) > 0;
+}
+
+export function setStudioVersion(version) {
+  update({ studioVersion: version });
+}
+
+// Prüfung beginnt
+export function studioCheckStart() {
+  update({ studioUpdate: { ...state.studioUpdate, checking: true, error: "" } });
+}
+
+// Prüfung gelungen: latest = neueste Version auf GitHub
+export function studioCheckDone(latest) {
+  update({ studioUpdate: { latest, checkedAt: new Date(), checking: false, error: "" } });
+}
+
+// Prüfung fehlgeschlagen bzw. Seite ließ sich nicht öffnen; das letzte Ergebnis bleibt stehen
+export function studioUpdateFailed(error) {
+  update({ studioUpdate: { ...state.studioUpdate, checking: false, error } });
+}
+
+// ---------------------------------------------------------------------------
 
 // Fehler anzeigen (Verbindung bleibt bestehen): kurz „Fehler“, Meldung als Tooltip.
 export function setStatusError(message) {
