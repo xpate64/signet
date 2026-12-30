@@ -1,5 +1,5 @@
 // Macropad „Signet“ – Gehäuse zweiteilig
-//   Ring (Rahmen, kopfüber gedruckt, ohne Support) + Wanne (Boden + Wände bis unter die Platte),
+//   Ring (Rahmen, kopfüber gedruckt) + Wanne (Boden + Wände bis unter die Platte),
 //   Platte liegt auf der Wanne, Lippe im Ring drückt sie von oben fest (Ring rastet an der Wanne),
 //   4-mm-Switch-Platte mit Stegen, LED-Statusleiste vorne mit Diffusor,
 //   S3-Board mit USB-C in der Rückwand + Niederhalter
@@ -204,7 +204,7 @@ module langloch(b, h, y0, l) {
 // Diffusor-Flansch: sitzt innen in der Ringfront, wird von der Wannenwand gehalten
 diff_flansch_b = schlitz_b + 2 * diff_flansch;
 
-// ---------- Ring (eigenes Druckteil, kopfüber: Oberseite flach aufs Bett, ohne Support) ----------
+// ---------- Ring (eigenes Druckteil, kopfüber: Oberseite flach aufs Bett, Support am Lichtschlitz) ----------
 
 module ring() {
     zr0 = z_rahmen_unten(0); zr1 = z_rahmen_unten(tiefe);
@@ -249,7 +249,7 @@ module ring() {
     }
 }
 
-// ---------- Wanne (eigenes Druckteil, Boden unten, ohne Support) ----------
+// ---------- Wanne (eigenes Druckteil, Boden unten, Support an Lichtschlitz und USB-Öffnung) ----------
 
 module wanne() {
     a  = ueberstand;
