@@ -16,11 +16,13 @@ Die STL-Dateien liegen in [`hardware/stl`](../hardware/stl).
 
 | Teil | Hinweis |
 |---|---|
-| `macropad_ring` | Rahmen, im Slicer umdrehen (Oberseite aufs Druckbett), ohne Support |
-| `macropad_wanne` | Unterteil, Boden aufs Druckbett, ohne Support |
+| `macropad_ring` | Rahmen, im Slicer umdrehen (Oberseite aufs Druckbett), mit Support für den Lichtschlitz |
+| `macropad_wanne` | Unterteil, Boden aufs Druckbett, mit Support für Lichtschlitz und USB-Öffnung |
 | `macropad_platte` | trägt die Tasten, flach drucken |
 | `macropad_niederhalter` | hält den Controller, flach drucken |
 | `macropad_diffusor` | Lichtleiste vorne, transparentes Material |
+
+Erprobte Support-Einstellung in Bambu Studio: Baum (automatisch), nur vom Druckbett aus, Schwellenwinkel 45°. Der Support lässt sich leicht entfernen.
 
 Zum Ändern: `hardware/macropad.scad` in OpenSCAD öffnen. Die Variable `teil` wählt das angezeigte Teil, für den Export gibt es je Teil eine eigene Datei.
 
